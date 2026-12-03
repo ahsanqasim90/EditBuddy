@@ -18,10 +18,20 @@ const sampleKey=()=>({'roman-hi':'Roman Hindi',hi:'Hindi Devanagari',en:'English
 let manualColours=false;
 let autoDesignEnabled=false,designBusy=false,fontSerial=0;
 let preparedAudio=null,uploadedFile=null,transcriptSource='sample',backendConfigured=false,transcribing=false,sourceRevision=0;
+const scrutinizePreview=window.__XENVORA_SCRUTINIZE_PREVIEW__===true;
 let mode='video',ratio='9:16',selected=0,captions=[],time=0,duration=8,playing=false,last=0,hasMedia=false,mediaUrl=null,bgUrl=null,bgImage=null,backgroundKind=null,backgroundFile=null,uploadSequence=0;
 let cutRanges=[],scrutinizeUndo=null,scrutinyIssues=[],scrutinyLineSelections=new Set();
 const samples={'Hindi Devanagari':['अपनी कहानी को नया अंदाज़ दो','हर शब्द एक कहानी कहता है','आज कुछ नया बनाओ'],English:['Every story starts with a word','Make yours stand out','Create something worth watching'], 'Roman Hindi':['Apni kahani ko naya andaaz do','Har lafz mein ek ehsaas','Ab kuch alag banao'], 'Roman Urdu':['Har kahani aik lafz se shuru hoti hai','Apne alfaaz ko naya andaaz do','Aao kuch naya banate hain'],Urdu:['ہر کہانی ایک لفظ سے شروع ہوتی ہے','اپنے الفاظ کو نیا انداز دو','آؤ کچھ نیا بناتے ہیں'],'Bangla / Bengali':['প্রতিটি গল্প একটি শব্দ দিয়ে শুরু হয়','তোমার কথাকে নতুন রূপ দাও','চলো নতুন কিছু তৈরি করি']};
 function setSample(){transcriptSource='sample';cutRanges=[];scrutinizeUndo=null;captions=samples[sampleKey()].map((text,i)=>({text,start:i*duration/3,end:(i+1)*duration/3}));renderCutTimeline();updateTranscriptUI();renderRows();}
+function setScrutinizeDemoTranscript(){
+ const targetDuration=hasMedia?duration:12,scale=targetDuration/12,t=value=>Number((value*scale).toFixed(3));
+ captions=[
+  {text:'So um today today we are launching',start:t(0),end:t(4.4),timingSource:'provider',words:[{text:'So',start:t(0),end:t(.35)},{text:'um',start:t(.44),end:t(.72)},{text:'today',start:t(.82),end:t(1.3)},{text:'today',start:t(1.38),end:t(1.85)},{text:'we',start:t(2.95),end:t(3.15)},{text:'are',start:t(3.2),end:t(3.48)},{text:'launching',start:t(3.55),end:t(4.4)}]},
+  {text:'Wait let me start that again',start:t(4.7),end:t(7.3),timingSource:'provider',words:[{text:'Wait',start:t(4.7),end:t(5.05)},{text:'let',start:t(5.14),end:t(5.35)},{text:'me',start:t(5.4),end:t(5.6)},{text:'start',start:t(5.68),end:t(6.05)},{text:'that',start:t(6.12),end:t(6.4)},{text:'again',start:t(6.48),end:t(7.3)}]},
+  {text:'Today we are launching Xenvora',start:t(8.2),end:t(11.5),timingSource:'provider',words:[{text:'Today',start:t(8.2),end:t(8.7)},{text:'we',start:t(8.78),end:t(9.05)},{text:'are',start:t(9.12),end:t(9.4)},{text:'launching',start:t(9.48),end:t(10.3)},{text:'Xenvora',start:t(10.42),end:t(11.5)}]}
+ ];
+ transcriptSource='elevenlabs';cutRanges=[];scrutinizeUndo=null;renderCutTimeline();renderRows();seek(0);
+}
 function pause(){playing=false;media.pause();bgVideo.pause();$('play').textContent='▶';}
 function seek(t){time=Math.max(0,Math.min(duration,t));const blocked=cutAt(time,cutRanges);if(blocked)time=Math.min(duration,blocked.end);if(hasMedia)media.currentTime=time;if(backgroundKind==='video'&&Number.isFinite(bgVideo.duration))bgVideo.currentTime=time%bgVideo.duration;updateClock();draw();}
 function updateClock(){const f=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;$('clock').textContent=`${f(time)} / ${f(duration)}`;$('scrub').max=duration;$('scrub').value=time;}
@@ -453,7 +463,8 @@ $('transcriptCorrection').onsubmit=event=>{
 renderDictionary();
 function syncFullTranscript(){
  const content=transcriptSource==='elevenlabs'?captions.map(c=>c.text.trim()).filter(Boolean).join('\n'):'';
- $('fullTranscript').hidden=!content;
+ $('fullTranscript').hidden=!(content||uploadedFile||scrutinizePreview);
+ $('transcriptText').placeholder=content?'':'Your transcript will appear here after transcription.';
  if($('transcriptText').value!==content){
   $('transcriptText').value=content;
   $('copyTranscriptStatus').textContent='';
@@ -509,7 +520,7 @@ function renderScrutiny(){
  updateScrutinySelection();
 }
 $('scrutinizeTranscript').onclick=()=>{
- if(transcriptSource!=='elevenlabs'||!captions.some(c=>c.words?.length))return;
+ if(transcriptSource!=='elevenlabs'||!captions.some(c=>c.words?.length)){$('transcriptStatus').textContent='Transcribe the uploaded video first. Scrutinize will then mark fillers, repetitions, pauses and possible bad takes.';return;}
  pause();scrutinyIssues=analyzeTranscript(captions);scrutinyLineSelections=new Set();renderScrutiny();scrutinyDialog.showModal();
 };
 $('selectAllScrutiny').onclick=()=>{scrutinyIssues.forEach(issue=>issue.selected=true);renderScrutiny();};
@@ -533,11 +544,11 @@ function updateTranscriptUI(){
  $('previewBadge').textContent=real?'REAL TRANSCRIPT':'SAMPLE CAPTIONS';
  $('romanNote').hidden=!roman;$('scriptInfo').textContent=roman?'English letters only. Hindi/Urdu characters are transliterated in preview and SRT; English words are preserved. No translation or extra API fee.':'Native script output. Spoken English words and brand names may remain in English.';
  $('checkAudio').disabled=!uploadedFile||transcribing;
- $('transcribe').disabled=!uploadedFile||!backendConfigured||transcribing;
- $('transcribe').textContent=transcribing?'Transcribing…':'Transcribe with Scribe v2';
+ $('transcribe').disabled=!uploadedFile||(!backendConfigured&&!scrutinizePreview)||transcribing;
+ $('transcribe').textContent=transcribing?'Transcribing…':scrutinizePreview?'Create demo transcript':'Transcribe with Scribe v2';
  $('autoDesign').disabled=designBusy||!captions.length;
  $('srtDownload').disabled=!real||!captions.length||transcribing;
- $('scrutinizeTranscript').disabled=!real||!captions.some(c=>c.words?.length)||transcribing;
+ $('scrutinizeTranscript').disabled=transcribing;
  $('language').disabled=transcribing;
  $('upload').disabled=transcribing;
  $('videoMode').disabled=transcribing;$('audioMode').disabled=transcribing;
@@ -567,9 +578,13 @@ if(templates[selected].kind==='urdu-focus'){
 }
 ['start','end'].forEach(key=>{const t=document.createElement('input');t.type='number';t.step='.001';t.min=0;t.max=duration;t.value=w[key];t.setAttribute('aria-label',`Caption ${ci+1} word ${wi+1} ${key}`);t.onchange=()=>{const value=t.value===''?NaN:Number(t.value),before=c.words[wi-1]??captions[ci-1],after=c.words[wi+1]??captions[ci+1];const start=key==='start'?value:w.start,end=key==='end'?value:w.end;if(!Number.isFinite(value)||start<0||end<=start||end>duration||(before&&start<before.end)||(after&&end>after.start)){$('timingError').textContent='Word timings must be ordered, within the clip, and not overlap.';t.value=w[key];return;}w[key]=value;c.start=c.words[0].start;c.end=c.words.at(-1).end;pause();seek(w.start);renderRows();};row.append(t);});group.append(row);});root.append(group);});}
 function updatePhraseText(index,text){const row=$('rows').querySelectorAll('.caption-row')[index];if(row)row.querySelector('textarea').value=text;}
-async function checkBackend(){try{const response=await fetch('/api/transcription-status',{cache:'no-store'});const state=await response.json();backendConfigured=response.ok&&state.configured;$('connectionStatus').textContent=backendConfigured?'Server key is configured. Upload a clip to transcribe. Balance and key permissions are verified on your first request.':(state.error||'API key not configured. Add ELEVENLABS_API_KEY as a secret in ChatGPT → Sites → Xenvora Digital by Edit Buddy → More actions → Settings, then redeploy.');}catch{$('connectionStatus').textContent='Cannot reach transcription backend. Sample editor remains available.';backendConfigured=false;}updateTranscriptUI();}
+async function checkBackend(){
+ if(scrutinizePreview){backendConfigured=true;$('connectionStatus').textContent='Preview mode: upload a video, create the demo transcript, then test Scrutinize. No external transcription request is sent.';updateTranscriptUI();return;}
+ try{const response=await fetch('/api/transcription-status',{cache:'no-store'});const state=await response.json();backendConfigured=response.ok&&state.configured;$('connectionStatus').textContent=backendConfigured?'Server key is configured. Upload a clip to transcribe. Balance and key permissions are verified on your first request.':(state.error||'API key not configured. Add ELEVENLABS_API_KEY as a secret in ChatGPT → Sites → Xenvora Digital by Edit Buddy → More actions → Settings, then redeploy.');}catch{$('connectionStatus').textContent='Cannot reach transcription backend. Sample editor remains available.';backendConfigured=false;}updateTranscriptUI();
+}
 async function extractAudio(file){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error('This browser does not support audio extraction. Use a recent Chrome browser.');const audio=new AudioCtx();let decoded;try{decoded=await audio.decodeAudioData(await file.arrayBuffer());}catch{throw Error('Audio could not be decoded. Try exporting the clip as H.264 MP4 with AAC audio, or upload a WAV voiceover.');}finally{await audio.close();}if(decoded.duration<.1||decoded.duration>60.01)throw Error('Decoded audio must be between 0.1 and 60 seconds.');const length=Math.min(960000,Math.round(decoded.duration*16000)),offline=new OfflineAudioContext(1,length,16000),source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start();const rendered=await offline.startRendering();return encodeWav(rendered.getChannelData(0));}
 $('checkAudio').onclick=async()=>{if(!uploadedFile||transcribing)return;const revision=sourceRevision;const f=uploadedFile;$('checkAudio').disabled=true;$('transcriptStatus').textContent='Checking audio locally…';try{const wav=await extractAudio(f);if(revision!==sourceRevision)return;preparedAudio=wav;$('transcriptStatus').textContent=`Audio compatibility check passed: ${((wav.byteLength-44)/32000).toFixed(2)} seconds, mono 16 kHz. No transcription request was sent.`;}catch(e){$('error').textContent=e.message;}finally{$('checkAudio').disabled=!uploadedFile;}};
+$('transcribe').addEventListener('click',event=>{if(!scrutinizePreview)return;event.stopImmediatePropagation();if(!uploadedFile||transcribing)return;pause();transcribing=true;updateTranscriptUI();$('transcriptStatus').textContent='Creating a timed demo transcript for this uploaded video…';setScrutinizeDemoTranscript();transcribing=false;updateTranscriptUI();$('transcriptStatus').textContent='Demo transcript ready. Open Scrutinize to review automatic cuts or select complete lines yourself.';},{capture:true});
 $('transcribe').onclick=async()=>{if(transcribing||designBusy||!uploadedFile||!backendConfigured)return;if(transcriptSource==='elevenlabs'&&!confirm('Transcribe again? This uses your ElevenLabs allowance and replaces transcript edits.'))return;pause();transcribing=true;let transcriptionSucceeded=false;const revision=sourceRevision;updateTranscriptUI();$('transcriptStatus').textContent='Preparing audio locally…';try{const wav=preparedAudio||await extractAudio(uploadedFile);if(revision!==sourceRevision)throw Error('Media changed. Please transcribe the current file.');$('transcriptStatus').textContent='Transcribing audio with ElevenLabs Scribe v2…';const requestedLanguage=$('speechLanguage').value;const speechLanguage=templates[selected].kind==='urdu-focus'&&requestedLanguage==='auto'?'urd':requestedLanguage;const response=await fetch('/api/transcribe?language='+encodeURIComponent(speechLanguage),{method:'POST',headers:{'Content-Type':'audio/wav'},body:wav,signal:AbortSignal.timeout(110000)});const data=await response.json();if(!response.ok)throw Error(data.error||'Transcription failed.');if(data.source!=='elevenlabs'||!Array.isArray(data.captions))throw Error('Unexpected transcription response.');if(revision!==sourceRevision)throw Error('Media changed. Previous result discarded.');transcriptionSucceeded=true;cutRanges=[];scrutinizeUndo=null;captions=applyRoman(data.captions,latinOutput());for(const rule of dictionary)if(rule.script===dictionaryScript())applyCorrection(captions,rule,latinOutput());autoDesignEnabled=false;transcriptSource='elevenlabs';renderCutTimeline();renderRows();seek(0);$('error').textContent='';if(!captions.length)$('error').textContent='No speech was detected. No captions or SRT were created.';}catch(e){$('error').textContent=e.name==='TimeoutError'?'Request timed out. No automatic retry was made. Check your ElevenLabs usage before trying again.':e.message;}finally{transcribing=false;updateTranscriptUI();}if(transcriptionSucceeded&&captions.length&&$('designAfterTranscript').checked)$('autoDesign').click();};
 $('srtDownload').onclick=()=>{if(transcriptSource!=='elevenlabs')return;try{if(!valid())return;const edited=remapCaptions(latinOutput()?applyRoman(captions,true):captions,cutRanges);const text=makeSrt(edited,editedDuration(duration,cutRanges));const url=URL.createObjectURL(new Blob([text],{type:'application/x-subrip;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=(uploadedFile?.name.replace(/\.[^.]+$/,'')||'edit-buddy')+'.srt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('timingError').textContent=e.message;}};
 
