@@ -1,4 +1,5 @@
 const FORMATS=['video/mp4;codecs=avc1.420034,mp4a.40.2','video/mp4'];
+import {cutAt,editedDuration,sourceToEditedTime} from './scrutinize.js';
 
 export function mp4MimeType(){
  return FORMATS.find(type=>globalThis.MediaRecorder?.isTypeSupported(type));
@@ -29,7 +30,7 @@ function loadMedia(element,url,signal){
  });
 }
 
-export async function exportMp4({file,video,background,duration,ratio,quality,paint,signal,onProgress}){
+export async function exportMp4({file,video,background,duration,ratio,quality,cuts=[],paint,signal,onProgress}){
  const mimeType=mp4MimeType();
  const canvas=document.createElement('canvas');
  if(!mimeType||!canvas.captureStream)throw Error('MP4 encoding is unavailable here. Open the editor in a recent desktop Chrome or Edge browser.');
@@ -78,19 +79,24 @@ export async function exportMp4({file,video,background,duration,ratio,quality,pa
     if(!chunks.length){reject(Error('The encoder did not produce an MP4.'));return;}
     resolve(new Blob(chunks,{type:recorder.mimeType}));
    };
+   const finalDuration=editedDuration(duration,cuts);
+   if(finalDuration<.1)throw Error('Scrutinize removed the entire clip. Undo a cut before exporting.');
    const tick=()=>{
     try{
      const time=source.currentTime;
      if(source.ended){stop();return;}
+     const blocked=cutAt(time,cuts);
+     if(blocked){source.currentTime=Math.min(duration,blocked.end);frame=requestAnimationFrame(tick);return;}
      if(backdrop&&Math.abs(backdrop.currentTime-time%backdrop.duration)>.2)backdrop.currentTime=time%backdrop.duration;
      paint(ctx,Math.min(time,duration),source,backdrop);
-     onProgress(Math.min(time/duration,1));
+     onProgress(Math.min(sourceToEditedTime(time,cuts)/finalDuration,1));
      frame=requestAnimationFrame(tick);
     }catch(error){stop(error);}
    };
    try{
     recorder.start(1000);
-    watchdog=setTimeout(()=>stop(Error('Export timed out. Try 1080p or a shorter clip.')),(duration+20)*1000);
+    const initialCut=cutAt(0,cuts);if(initialCut)source.currentTime=initialCut.end;
+    watchdog=setTimeout(()=>stop(Error('Export timed out. Try 1080p or a shorter clip.')),(finalDuration+20)*1000);
     Promise.all([source.play(),backdrop?.play()]).then(tick,error=>stop(error));
    }catch(error){stop(error);}
   });
