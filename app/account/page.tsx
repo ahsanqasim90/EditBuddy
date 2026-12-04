@@ -1,5 +1,8 @@
-import { ArrowLeft, ArrowUpRight, Check, LockKeyhole, LogOut, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Coins, LockKeyhole, LogOut, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { chatGPTSignInPath, chatGPTSignOutPath, getChatGPTUser } from "@/app/chatgpt-auth";
+import { getOrCreateSubscription } from "@/lib/billing";
+import { PLAN_BY_ID, isPlanId } from "@/lib/plans";
 import "./account.css";
 
 export const dynamic = "force-dynamic";
@@ -8,16 +11,22 @@ function initials(value: string) {
   return value.split(/\s|@/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "XD";
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const user = await getChatGPTUser();
   const signIn = chatGPTSignInPath("/studio");
+  const requested = (await searchParams).plan;
+  const requestedPlan = isPlanId(requested) ? PLAN_BY_ID[requested] : null;
+  const subscription = user ? await getOrCreateSubscription(user) : null;
+  const currentPlanId = subscription && isPlanId(subscription.planId) ? subscription.planId : "free";
+  const currentPlan = PLAN_BY_ID[currentPlanId];
+  const creditPercent = subscription ? Math.max(0, Math.min(100, (subscription.creditsRemaining / subscription.creditsAllowance) * 100)) : 100;
 
   return (
     <main className="account-shell">
-      <a className="account-brand" href="/" aria-label="Back to Xenvora Digital">
+      <Link className="account-brand" href="/" aria-label="Back to Xenvora Digital">
         <span className="account-mark"><i /><i /></span>
         <span>Xenvora Digital <small>by Edit Buddy</small></span>
-      </a>
+      </Link>
 
       <section className="account-visual">
         <img src="/brand/creator-portrait.png" alt="Creator recording in the Xenvora studio" />
@@ -27,7 +36,7 @@ export default async function AccountPage() {
       </section>
 
       <section className="account-content">
-        <a className="back-link" href="/"><ArrowLeft size={15} /> Back to home</a>
+        <Link className="back-link" href="/"><ArrowLeft size={15} /> Back to home</Link>
         {user ? (
           <div className="member-panel">
             <p className="account-kicker"><span /> ACCOUNT READY</p>
@@ -37,7 +46,26 @@ export default async function AccountPage() {
               <div><small>SIGNED IN AS</small><strong>{user.displayName}</strong><span>{user.email}</span></div>
               <Check className="profile-check" size={19} />
             </div>
+            {subscription && (
+              <div className="billing-card">
+                <div className="billing-card-head">
+                  <div><small>CURRENT PLAN</small><strong>{currentPlan.name}</strong></div>
+                  <span><Coins size={15} /> {subscription.creditsRemaining} / {subscription.creditsAllowance} credits</span>
+                </div>
+                <div className="credit-track" aria-label={`${subscription.creditsRemaining} of ${subscription.creditsAllowance} credits remaining`}><i style={{ width: `${creditPercent}%` }} /></div>
+                <p>1 credit covers up to one minute of transcription. Your balance resets on {subscription.currentPeriodEnd ? new Date(subscription.currentPeriodEnd).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }) : "your next billing date"}.</p>
+              </div>
+            )}
+            {requestedPlan && requestedPlan.id !== currentPlanId && (
+              <div className="upgrade-choice" id="payment-setup">
+                <span>SELECTED PLAN</span>
+                <strong>{requestedPlan.name} · Rs. {requestedPlan.monthlyPrice.toLocaleString("en-PK")}/month</strong>
+                <p>Your plan is selected. Secure recurring checkout will be enabled after the Pakistani payment gateway account is connected; no charge has been made.</p>
+                <Link href="/#pricing">Compare plans</Link>
+              </div>
+            )}
             <a className="account-primary" href="/studio">Open creative studio <ArrowUpRight size={18} /></a>
+            <Link className="account-secondary" href="/#pricing"><Coins size={15} /> Plans &amp; credits</Link>
             <a className="account-secondary" href={chatGPTSignOutPath("/")} target="_top"><LogOut size={15} /> Sign out</a>
           </div>
         ) : (

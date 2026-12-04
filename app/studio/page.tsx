@@ -1,5 +1,8 @@
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft, Coins, LogOut } from "lucide-react";
+import Link from "next/link";
 import { chatGPTSignOutPath, requireChatGPTUser } from "@/app/chatgpt-auth";
+import { getOrCreateSubscription } from "@/lib/billing";
+import { PLAN_BY_ID, isPlanId } from "@/lib/plans";
 import "./studio.css";
 
 export const dynamic = "force-dynamic";
@@ -10,11 +13,13 @@ function initials(value: string) {
 
 export default async function StudioPage() {
   const user = await requireChatGPTUser("/studio");
+  const subscription = await getOrCreateSubscription(user);
+  const plan = PLAN_BY_ID[isPlanId(subscription.planId) ? subscription.planId : "free"];
   return (
     <main className="studio-shell">
       <header className="studio-bar">
-        <a href="/" className="studio-back"><ArrowLeft size={16} /> Xenvora Digital</a>
-        <span className="studio-state"><i /> Secure studio</span>
+        <Link href="/" className="studio-back"><ArrowLeft size={16} /> Xenvora Digital</Link>
+        <Link className="studio-state" href="/account" title="Open plans and credits"><i /><strong>{plan.name}</strong><Coins size={13} /> {subscription.creditsRemaining} credits</Link>
         <div className="studio-user"><span>{initials(user.displayName)}</span><small>{user.displayName}</small><a href={chatGPTSignOutPath("/")} target="_top" aria-label="Sign out"><LogOut size={15} /></a></div>
       </header>
       <iframe className="studio-frame" src="/editor/?embedded=1" title="Xenvora caption studio" allow="clipboard-write" />

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { CreatorRigExperience } from "@/components/marketing/car-experience";
+import { PricingSection } from "@/components/marketing/pricing-section";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import "./marketing.css";
 
@@ -68,6 +69,7 @@ export default async function Home() {
           <a href="#campaign">In action</a>
           <a href="#styles">Styles</a>
           <a href="#workflow">Workflow</a>
+          <a href="#pricing">Pricing</a>
         </nav>
         <div className="nav-account">
           {user ? (
@@ -215,6 +217,8 @@ export default async function Home() {
           <li><span className="workflow-number">03</span><div><h3>Ship the story</h3><p>Export subtitles or render the captioned video when the cut is locked.</p></div><Clapperboard size={28} strokeWidth={1.4} /></li>
         </ol>
       </section>
+
+      <PricingSection signedIn={Boolean(user)} />
 
       <section className="closing-cta">
         <div className="closing-orbit orbit-one" /><div className="closing-orbit orbit-two" />
