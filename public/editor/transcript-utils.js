@@ -25,7 +25,7 @@ export function splitCaption(caption, value, caret){
 }
 
 export function captionChunkLimit(kind){
- return {orbit:4,'editorial-rail':4,'phrase-focus':4,'minimal-four':4,'pop-trio':3,'blur-reveal':3,'urdu-focus':3}[kind];
+ return {orbit:4,'editorial-rail':4,'phrase-focus':4,'minimal-four':4,'pop-trio':3,'blur-reveal':3,'urdu-focus':3,'cloud-kiss':3,'gaming-kinetic':4,'signature-stack':5,'tall-kinetic':4,'meme-impact':4,'script-contrast':7,'akira-stack':2,'blue-negative':4}[kind];
 }
 
 export function shortCaptionChunks(caption,maxWords=4){
@@ -40,4 +40,32 @@ export function shortCaptionChunks(caption,maxWords=4){
    start:index?group[0].start:caption.start,end:words[next]?.start??caption.end,
    focalIndex:caption.focalIndex>=first&&caption.focalIndex<next?caption.focalIndex-first:undefined};
  });
+}
+
+export function groupedCaptionChunks(captions,maxWords=3,forceCaptionBoundaries=false){
+ const groups=[];
+ let pending=[];
+ const flush=()=>{
+  if(!pending.length)return;
+  const words=pending.map(entry=>entry.word);
+  const focalIndex=pending.findIndex(entry=>entry.manualFocal);
+  groups.push({
+   text:words.map(word=>word.text).join(' '),words,
+   start:words[0].start,end:words.at(-1).end,
+   ...(focalIndex>=0?{focalIndex}:{})
+  });
+  pending=[];
+ };
+ for(const caption of captions){
+  const boundary=forceCaptionBoundaries||caption.manualSplit;
+  if(boundary)flush();
+  const words=caption.words?.length?caption.words:approximateWords(caption);
+  words.forEach((word,index)=>{
+   pending.push({word,manualFocal:Number.isInteger(caption.focalIndex)&&caption.focalIndex===index});
+   if(pending.length===maxWords)flush();
+  });
+  if(boundary)flush();
+ }
+ flush();
+ return groups;
 }

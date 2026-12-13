@@ -20,3 +20,13 @@ test('shared word starts, overlap and clip-end rounding preserve every word and 
  [{text:'a',start:.1,end:.4},{text:'b',start:.39,end:.7}]
 ]){const words=normalizeWords({words:raw.map(w=>({...w,type:'word'}))},1);assert.equal(words.length,raw.length);words.forEach((w,i)=>{assert.ok(w.end>w.start);assert.ok(w.start>=0&&w.end<=1);if(i)assert.ok(w.start>=words[i-1].end);});assert.doesNotThrow(()=>makeSrt(groupWords(words),1));}});
 test('missing and seriously malformed timings still fail rather than inventing alignment',()=>{for(const w of [{start:null,end:.4},{start:0,end:NaN},{start:.6,end:.1},{start:12,end:13}])assert.throws(()=>normalizeWords({words:[{type:'word',text:'word',...w}]},1));});
+
+test('local editor preview uses the configured production transcription service without exposing its key',async()=>{
+ const status=await readFile(new URL('../app/api/transcription-status/route.ts',import.meta.url),'utf8');
+ const route=await readFile(new URL('../app/api/transcribe/route.ts',import.meta.url),'utf8');
+ assert.match(status,/isLocalPreview/);
+ assert.match(status,/previewProxy:true/);
+ assert.match(route,/isLocalPreview/);
+ assert.match(route,/productionTranscribeUrl/);
+ assert.doesNotMatch(route,/xi-api-key.*productionTranscribeUrl/s);
+});

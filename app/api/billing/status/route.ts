@@ -14,6 +14,8 @@ export async function GET() {
     status: subscription.status,
     creditsRemaining: subscription.creditsRemaining,
     creditsAllowance: subscription.creditsAllowance,
+    upgradeRequired: subscription.creditsRemaining <= 0,
+    upgradeUrl: "/#pricing",
     currentPeriodEnd: subscription.currentPeriodEnd,
     creditDescription: CREDIT_DESCRIPTION,
   }, { headers: { "Cache-Control": "no-store" } });

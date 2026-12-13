@@ -13,10 +13,15 @@ const supportedLanguages = new Set([
   "jpn", "kor", "zho",
 ]);
 
+const productionTranscribeUrl = "https://xenvoradigital.com/api/transcribe";
+const isLocalPreview = (request: Request) =>
+  ["127.0.0.1", "localhost", "::1"].includes(new URL(request.url).hostname);
+
 export async function POST(request: Request) {
+  const localPreview = isLocalPreview(request);
   const userId = request.headers.get("oai-authenticated-user-id");
   const email = request.headers.get("oai-authenticated-user-email");
-  if (!userId || !email) return json({ error: "Sign in with ChatGPT to transcribe." }, 401);
+  if ((!userId || !email) && !localPreview) return json({ error: "Sign in with ChatGPT to transcribe." }, 401);
 
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) {
@@ -24,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   const key = (env as unknown as Record<string, string>).ELEVENLABS_API_KEY;
-  if (!key) {
+  if (!key && !localPreview) {
     return json({
       error: "Server secret ELEVENLABS_API_KEY is missing. Add it in ChatGPT Sites → Xenvora Digital by Edit Buddy → More actions → Settings. Never paste it into this editor or chat.",
       code: "key_missing",
@@ -61,7 +66,27 @@ export async function POST(request: Request) {
     offset += chunk.length;
   }
 
-  const identity = { userId, email };
+  if (localPreview) {
+    try {
+      const upstreamUrl = `${productionTranscribeUrl}?language=${encodeURIComponent(language)}`;
+      const upstream = await fetch(upstreamUrl, {
+        method: "POST",
+        headers: { "Content-Type": "audio/wav", "Origin": "https://xenvoradigital.com" },
+        body: bytes,
+        signal: AbortSignal.timeout(110000),
+      });
+      const body = await upstream.json() as Record<string, unknown>;
+      return json(body, upstream.status);
+    } catch (error) {
+      return json({
+        error: (error as Error).name === "TimeoutError"
+          ? "Transcription timed out. Please retry."
+          : "The transcription service could not be reached. Check your connection and retry.",
+      }, 502);
+    }
+  }
+
+  const identity = { userId: userId!, email: email! };
   const creditReference = crypto.randomUUID();
   const subscription = await reserveCredits(identity, 1, creditReference);
   if (!subscription) {

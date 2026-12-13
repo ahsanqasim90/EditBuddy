@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Check, Coins, LockKeyhole, LogOut, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Coins, LockKeyhole, LogOut, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { chatGPTSignInPath, chatGPTSignOutPath, getChatGPTUser } from "@/app/chatgpt-auth";
 import { getOrCreateSubscription } from "@/lib/billing";
@@ -14,6 +14,8 @@ function initials(value: string) {
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const user = await getChatGPTUser();
   const signIn = chatGPTSignInPath("/studio");
+  const googleSignIn = `${signIn}&method=google`;
+  const emailSignIn = `${signIn}&method=email`;
   const requested = (await searchParams).plan;
   const requestedPlan = isPlanId(requested) ? PLAN_BY_ID[requested] : null;
   const subscription = user ? await getOrCreateSubscription(user) : null;
@@ -70,23 +72,21 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </div>
         ) : (
           <div className="guest-panel">
-            <p className="account-kicker"><span /> YOUR CREATIVE SPACE</p>
-            <h1>Sign in.<br /><em>Stay in flow.</em></h1>
-            <p className="account-intro">One secure account keeps the studio personal and your transcription tools protected.</p>
-            <div className="auth-options">
-              <article>
-                <Sparkles size={22} />
-                <div><small>ALREADY CREATING?</small><h2>Welcome back.</h2><p>Continue to your caption workspace.</p></div>
-                <a href={signIn} target="_top">Sign in with ChatGPT <ArrowUpRight size={16} /></a>
-              </article>
-              <article className="signup-card">
-                <span className="new-badge">NEW</span>
-                <LockKeyhole size={22} />
-                <div><small>NEW TO XENVORA?</small><h2>Create your account.</h2><p>Start with secure ChatGPT identity—no separate Xenvora password.</p></div>
-                <a href={signIn} target="_top">Create free account <ArrowUpRight size={16} /></a>
-              </article>
+            <p className="account-kicker"><span /> START ON FREE</p>
+            <h1>Create your<br /><em>caption space.</em></h1>
+            <p className="account-intro">Sign up or log in below. Every new account starts on the Free plan with 15 transcription credits each month—no card required.</p>
+            <div className="free-plan-callout">
+              <span><Sparkles size={15} /> FREE PLAN INCLUDED</span>
+              <strong>15 minutes of transcription every month</strong>
+              <p>Voice-synced captions, Scrutinize, caption styles and SRT export are ready from your first login.</p>
             </div>
-            <p className="auth-footnote"><LockKeyhole size={13} /> Authentication is securely handled by ChatGPT. Xenvora never stores your password.</p>
+            <div className="auth-methods">
+              <a className="google-auth" href={googleSignIn} target="_top"><span className="google-mark" aria-hidden="true">G</span> Continue with Google <ArrowUpRight size={16} /></a>
+              <div className="auth-divider"><span>or</span></div>
+              <a className="email-auth" href={emailSignIn} target="_top"><Mail size={17} /> Continue with email <ArrowUpRight size={16} /></a>
+            </div>
+            <p className="existing-account">Already have an account? <a href={signIn} target="_top">Log in</a></p>
+            <p className="auth-footnote"><LockKeyhole size={13} /> Secure sign-in. Xenvora never stores your Google or email password.</p>
           </div>
         )}
       </section>
