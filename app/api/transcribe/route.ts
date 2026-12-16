@@ -1,5 +1,5 @@
-import { env } from "cloudflare:workers";
 import { refundCredits, reserveCredits } from "@/lib/billing";
+import { getRuntimeEnvironment } from "@/lib/runtime-env";
 import { transcribeAudio } from "@/lib/transcription.mjs";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +28,8 @@ export async function POST(request: Request) {
     return json({ error: "Cross-origin requests are not allowed." }, 403);
   }
 
-  const key = (env as unknown as Record<string, string>).ELEVENLABS_API_KEY;
+  const runtimeEnv = await getRuntimeEnvironment();
+  const key = runtimeEnv.ELEVENLABS_API_KEY as string | undefined;
   if (!key && !localPreview) {
     return json({
       error: "Server secret ELEVENLABS_API_KEY is missing. Add it in ChatGPT Sites → Xenvora Digital by Edit Buddy → More actions → Settings. Never paste it into this editor or chat.",

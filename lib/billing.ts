@@ -12,7 +12,7 @@ function nextPeriodEnd() {
 }
 
 export async function getOrCreateSubscription(identity: BillingIdentity) {
-  const db = getDb();
+  const db = await getDb();
   let record = await db.query.subscriptions.findFirst({ where: eq(subscriptions.userId, identity.userId) });
   if (!record) {
     await db.insert(subscriptions).values({
@@ -46,7 +46,7 @@ export async function getOrCreateSubscription(identity: BillingIdentity) {
 
 export async function reserveCredits(identity: BillingIdentity, amount: number, reference: string) {
   await getOrCreateSubscription(identity);
-  const db = getDb();
+  const db = await getDb();
   const updated = await db.update(subscriptions).set({
     creditsRemaining: sql`${subscriptions.creditsRemaining} - ${amount}`,
     updatedAt: new Date().toISOString(),
@@ -57,7 +57,7 @@ export async function reserveCredits(identity: BillingIdentity, amount: number, 
 }
 
 export async function refundCredits(identity: BillingIdentity, amount: number, reference: string) {
-  const db = getDb();
+  const db = await getDb();
   await db.update(subscriptions).set({
     creditsRemaining: sql`MIN(${subscriptions.creditsAllowance}, ${subscriptions.creditsRemaining} + ${amount})`,
     updatedAt: new Date().toISOString(),
