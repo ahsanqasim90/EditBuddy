@@ -1,3 +1,4 @@
+import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { refundCredits, reserveCredits } from "@/lib/billing";
 import { getRuntimeEnvironment } from "@/lib/runtime-env";
 import { transcribeAudio } from "@/lib/transcription.mjs";
@@ -19,9 +20,8 @@ const isLocalPreview = (request: Request) =>
 
 export async function POST(request: Request) {
   const localPreview = isLocalPreview(request);
-  const userId = request.headers.get("oai-authenticated-user-id");
-  const email = request.headers.get("oai-authenticated-user-email");
-  if ((!userId || !email) && !localPreview) return json({ error: "Sign in with ChatGPT to transcribe." }, 401);
+  const user = localPreview ? null : await getChatGPTUser();
+  if (!user && !localPreview) return json({ error: "Sign in to Xenvora to transcribe." }, 401);
 
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(request.url).origin) {
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const identity = { userId: userId!, email: email! };
+  const identity = { userId: user!.userId, email: user!.email };
   const creditReference = crypto.randomUUID();
   const subscription = await reserveCredits(identity, 1, creditReference);
   if (!subscription) {

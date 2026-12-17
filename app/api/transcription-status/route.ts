@@ -1,3 +1,4 @@
+import { getChatGPTUser } from '@/app/chatgpt-auth';
 import { getRuntimeEnvironment } from '@/lib/runtime-env';
 export const dynamic='force-dynamic';
 
@@ -15,7 +16,7 @@ export async function GET(request:Request){
    return Response.json({configured:false,error:'The transcription service could not be reached. Check your connection and retry.'},{status:503,headers:noStore});
   }
  }
- if(!request.headers.get('oai-authenticated-user-id'))return Response.json({configured:false,error:'Sign in with ChatGPT to check transcription status.'},{status:401,headers:noStore});
+ if(!await getChatGPTUser())return Response.json({configured:false,error:'Sign in to Xenvora to check transcription status.'},{status:401,headers:noStore});
  const runtimeEnv=await getRuntimeEnvironment();
  return Response.json({configured:Boolean(runtimeEnv.ELEVENLABS_API_KEY),model:'scribe_v2',romanization:'not_connected',mp4:'not_implemented'},{headers:noStore});
 }

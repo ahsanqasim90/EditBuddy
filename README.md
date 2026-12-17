@@ -87,6 +87,16 @@ export default async function Home() {
 
 ## Optional Dispatch-Owned ChatGPT Sign-In
 
+Standalone Vercel deployments use the Google OAuth routes in `app/api/auth/google/`. Configure these production environment variables:
+
+- `AUTH_GOOGLE_ID` — Google OAuth web client ID
+- `AUTH_GOOGLE_SECRET` — Google OAuth web client secret
+- `AUTH_URL=https://xenvoradigital.com`
+
+The authorized Google redirect URI must be exactly `https://xenvoradigital.com/api/auth/google/callback`. `AUTH_SECRET` is optional; when omitted, the server derives its signing key from `AUTH_GOOGLE_SECRET`. The legacy `/signin-with-chatgpt` URL forwards to the standalone Google flow so old links do not return 404.
+
+On ChatGPT Sites, the same helper still accepts dispatch-injected identity headers. This keeps the Sites preview compatible while the standalone Vercel deployment uses its own secure session cookie.
+
 Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs optional or required ChatGPT sign-in:
 
 - Use `getChatGPTUser()` for optional signed-in UI.
@@ -99,7 +109,7 @@ Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs o
 - Pass a same-origin relative `returnTo` path for the destination after sign-in or sign-out. The helper validates and safely encodes it.
 - Mark protected pages with `export const dynamic = "force-dynamic"` because they depend on per-request identity headers.
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the OAuth cookies, and identity header injection. Do not implement app routes for those reserved paths. Routes that do not import and call the helper remain anonymous-compatible.
+ChatGPT Sites dispatch owns its hosted identity headers. The standalone deployment owns `/api/auth/google`, `/api/auth/google/callback`, `/api/auth/signout`, and the signed OAuth cookies. Routes that do not import and call the helper remain anonymous-compatible.
 
 SIWC establishes identity only; it does not prove workspace membership. Use the Sites hosting platform's access policy controls for workspace-wide restrictions, or enforce explicit server-side membership or allowlist checks.
 

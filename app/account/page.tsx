@@ -4,6 +4,7 @@ import { chatGPTSignInPath, chatGPTSignOutPath, getChatGPTUser } from "@/app/cha
 import { getOrCreateSubscription } from "@/lib/billing";
 import { PLAN_BY_ID, isPlanId } from "@/lib/plans";
 import "./account.css";
+import "./auth-error.css";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +12,24 @@ function initials(value: string) {
   return value.split(/\s|@/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "XD";
 }
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+const AUTH_ERRORS: Record<string, string> = {
+  google_not_configured: "Google sign-in is being connected. The app owner needs to add the Google OAuth credentials in Vercel.",
+  google_cancelled: "Google sign-in was cancelled. You can try again whenever you are ready.",
+  invalid_state: "That sign-in attempt expired. Please start again.",
+  token_exchange_failed: "Google could not complete sign-in. Please retry.",
+  profile_failed: "Google profile access failed. Please retry.",
+  unverified_email: "Please use a verified Google email address.",
+  session_failed: "A secure session could not be created. Please retry.",
+  email_not_configured: "Email sign-in is not connected yet. Please use Google for now.",
+};
+
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ plan?: string; auth_error?: string }> }) {
   const user = await getChatGPTUser();
   const signIn = chatGPTSignInPath("/studio");
-  const googleSignIn = `${signIn}&method=google`;
-  const emailSignIn = `${signIn}&method=email`;
-  const requested = (await searchParams).plan;
+  const googleSignIn = signIn;
+  const params = await searchParams;
+  const requested = params.plan;
+  const authError = params.auth_error ? AUTH_ERRORS[params.auth_error] : null;
   const requestedPlan = isPlanId(requested) ? PLAN_BY_ID[requested] : null;
   const subscription = user ? await getOrCreateSubscription(user) : null;
   const currentPlanId = subscription && isPlanId(subscription.planId) ? subscription.planId : "free";
@@ -75,6 +88,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <p className="account-kicker"><span /> START ON FREE</p>
             <h1>Create your<br /><em>caption space.</em></h1>
             <p className="account-intro">Sign up or log in below. Every new account starts on the Free plan with 15 transcription credits each month—no card required.</p>
+            {authError && <p className="auth-error" role="alert">{authError}</p>}
             <div className="free-plan-callout">
               <span><Sparkles size={15} /> FREE PLAN INCLUDED</span>
               <strong>15 minutes of transcription every month</strong>
@@ -83,7 +97,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <div className="auth-methods">
               <a className="google-auth" href={googleSignIn} target="_top"><span className="google-mark" aria-hidden="true">G</span> Continue with Google <ArrowUpRight size={16} /></a>
               <div className="auth-divider"><span>or</span></div>
-              <a className="email-auth" href={emailSignIn} target="_top"><Mail size={17} /> Continue with email <ArrowUpRight size={16} /></a>
+              <a className="email-auth" href="/account?auth_error=email_not_configured" target="_top"><Mail size={17} /> Continue with email <ArrowUpRight size={16} /></a>
             </div>
             <p className="existing-account">Already have an account? <a href={signIn} target="_top">Log in</a></p>
             <p className="auth-footnote"><LockKeyhole size={13} /> Secure sign-in. Xenvora never stores your Google or email password.</p>
