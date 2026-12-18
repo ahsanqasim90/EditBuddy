@@ -179,6 +179,99 @@ html.embedded-studio .ai-buddy-home-banner{padding:15px 18px}
 html.embedded-studio .media-setup{margin-bottom:16px}
 @media(max-width:800px){html.embedded-studio main{padding-top:14px}html.embedded-studio .intro{min-height:auto}html.embedded-studio .intro h1{font-size:34px}}
 
+/* Studio Noir — focused authenticated workspace preview. */
+.workflow-dock{display:none}
+html.embedded-studio body{--studio-ivory:#f1eee6;--studio-muted:#8f9a94;--studio-panel:rgb(15 19 20/.88);background:radial-gradient(circle at 52% -12%,rgb(185 255 57/.07),transparent 31rem),radial-gradient(circle at 92% 13%,rgb(105 86 255/.08),transparent 28rem),#07090a;color:var(--studio-ivory)}
+html.embedded-studio main{width:100%;max-width:1720px;padding:16px clamp(14px,2vw,28px) 50px}
+html.embedded-studio .intro,html.embedded-studio .ai-buddy-home{display:none}
+html.embedded-studio .workflow-dock{position:sticky;z-index:30;top:0;display:grid;max-width:900px;height:62px;grid-template-columns:repeat(3,1fr) 150px;gap:5px;margin:0 auto 14px;padding:5px;border:1px solid rgb(255 255 255/.09);border-radius:17px;background:rgb(10 13 14/.86);box-shadow:0 20px 60px rgb(0 0 0/.35),inset 0 1px rgb(255 255 255/.045);backdrop-filter:blur(24px) saturate(135%)}
+html.embedded-studio .workflow-dock button{position:relative;display:grid;min-width:0;grid-template-columns:27px 1fr;grid-template-rows:1fr 1fr;column-gap:9px;align-items:center;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:#707a74;text-align:left;text-transform:none;transition:background .2s ease,color .2s ease,transform .2s ease}
+html.embedded-studio .workflow-dock button:hover{background:rgb(255 255 255/.035);color:#dce3dd;transform:none}
+html.embedded-studio .workflow-dock button>span{display:grid;width:27px;height:27px;grid-row:1/3;place-items:center;border:1px solid rgb(255 255 255/.1);border-radius:9px;font:750 9px/1 monospace}
+html.embedded-studio .workflow-dock button strong{align-self:end;color:inherit;font-size:11px;letter-spacing:.02em}
+html.embedded-studio .workflow-dock button small{align-self:start;overflow:hidden;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+html.embedded-studio .workflow-dock button.is-current{background:linear-gradient(135deg,rgb(185 255 57/.14),rgb(185 255 57/.045));color:#edf4ed;box-shadow:inset 0 0 0 1px rgb(185 255 57/.24)}
+html.embedded-studio .workflow-dock button.is-current>span{border-color:rgb(185 255 57/.48);background:var(--acid);color:#070909;box-shadow:0 0 22px rgb(185 255 57/.15)}
+html.embedded-studio .workflow-dock .ui-comfort{margin-left:4px;border-left:1px solid rgb(255 255 255/.08);border-radius:10px;color:#aab4ae}
+html.embedded-studio .workflow-dock .ui-comfort>span{border-color:rgb(185 255 57/.24);color:var(--acid);font:800 11px/1 Inter,Arial,sans-serif}
+html.embedded-studio .workflow-dock .ui-comfort[aria-pressed=true]{background:rgb(185 255 57/.07);color:#e6ede7}
+html.embedded-studio .media-setup,html.embedded-studio .workspace,html.embedded-studio .export-bar{scroll-margin-top:78px}
+html.embedded-studio .media-setup{margin:0 0 14px;padding:0;border:1px solid rgb(255 255 255/.09);border-radius:16px;background:linear-gradient(145deg,rgb(17 22 21/.96),rgb(10 13 14/.96));box-shadow:0 18px 55px rgb(0 0 0/.3);overflow:hidden}
+html.embedded-studio .media-setup:before{display:none}
+html.embedded-studio .media-setup>summary{display:grid;min-height:58px;grid-template-columns:30px auto 1fr auto;align-items:center;gap:10px;padding:0 17px;color:#e8eee9;font-size:12px;font-weight:760;list-style:none}
+html.embedded-studio .media-setup>summary::-webkit-details-marker{display:none}
+html.embedded-studio .media-setup>summary:before{display:none!important;content:none!important}
+html.embedded-studio .media-setup>summary>span{display:grid;float:none;width:28px;height:28px;place-items:center;border:1px solid rgb(185 255 57/.27);border-radius:9px;background:rgb(185 255 57/.07);color:var(--acid);font:750 9px/1 monospace}
+html.embedded-studio .media-setup>summary>small{justify-self:end;color:#68736d;font-size:9px;font-weight:500}
+html.embedded-studio .media-setup>summary:after{color:#738078;content:'Open setup  +';font:650 9px/1 Inter,Arial,sans-serif}
+html.embedded-studio .media-setup[open]>summary{border-bottom:1px solid rgb(255 255 255/.08)}
+html.embedded-studio .media-setup[open]>summary:after{content:'Close  −'}
+html.embedded-studio .media-setup-grid{padding:14px}
+html.embedded-studio .media-setup-grid>div{border-color:rgb(255 255 255/.075);background:rgb(8 11 11/.55);box-shadow:none}
+html.embedded-studio .workspace{display:grid;grid-template-columns:minmax(228px,270px) minmax(430px,1fr) minmax(285px,330px);gap:12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+html.embedded-studio .workspace:before{display:none}
+html.embedded-studio .workspace>.panel,html.embedded-studio .workspace>.center{border:1px solid rgb(255 255 255/.085);border-radius:16px;background:linear-gradient(160deg,rgb(17 21 22/.92),rgb(9 12 13/.94));box-shadow:0 24px 70px rgb(0 0 0/.28),inset 0 1px rgb(255 255 255/.035)}
+html.embedded-studio .workspace>.panel{position:sticky;top:78px;align-self:start;max-height:calc(100dvh - 98px);padding:18px 15px;overflow:auto;scrollbar-width:thin;scrollbar-color:#3d4742 transparent}
+html.embedded-studio .workspace>.source,html.embedded-studio .workspace>.settings{border-inline:1px solid rgb(255 255 255/.085)}
+html.embedded-studio .workspace>.center{min-width:0;padding:17px}
+html.embedded-studio .section-title{margin-bottom:14px}
+html.embedded-studio .section-title h2{color:#eef2ed;font:720 13px/1.2 Inter,Arial,sans-serif}
+html.embedded-studio .section-title>span{display:grid;width:24px;height:24px;place-items:center;border:1px solid rgb(255 255 255/.09);border-radius:8px;font:700 8px/1 monospace;opacity:.7}
+html.embedded-studio .preview-heading{min-height:34px;align-items:center;margin-bottom:11px;color:#89948d}
+html.embedded-studio .preview-heading>span:first-child{display:flex;align-items:center;gap:7px;color:#dfe6e0;font-weight:750}
+html.embedded-studio .preview-heading>span:first-child:before{width:6px;height:6px;border-radius:50%;background:#ff665e;box-shadow:0 0 10px rgb(255 102 94/.6);content:''}
+html.embedded-studio .preview-heading>span:nth-child(2){margin-left:auto}
+html.embedded-studio .preview-heading .ai-buddy-launcher{position:static;right:auto;bottom:auto;z-index:auto;display:flex;margin-left:12px;padding:5px 9px;border-color:rgb(185 255 57/.24);background:rgb(185 255 57/.06);box-shadow:none;color:#dfe7df;font-size:9px}
+html.embedded-studio .preview-heading .ai-buddy-launcher span{width:22px;height:22px;font-size:8px}
+html.embedded-studio .preview-well{height:clamp(390px,calc(100dvh - 205px),610px);border:1px solid rgb(255 255 255/.07);border-radius:13px;background:radial-gradient(circle at 50% 38%,#1b2320,#090c0c 66%);box-shadow:inset 0 0 80px rgb(0 0 0/.34)}
+html.embedded-studio .preview-well canvas{border-radius:3px;box-shadow:0 28px 70px rgb(0 0 0/.5),0 0 0 1px rgb(255 255 255/.05)}
+html.embedded-studio .preview-position{margin-top:12px;border-color:rgb(255 255 255/.085);background:rgb(5 8 8/.28)}
+html.embedded-studio .transport{margin-top:4px;padding:11px 3px}
+html.embedded-studio .transport #play,html.embedded-studio .transport #restart{display:grid;width:34px;height:34px;place-items:center;border:1px solid rgb(255 255 255/.1);border-radius:50%;background:#111716;color:var(--acid)}
+html.embedded-studio .template{margin-bottom:7px;padding:8px;border-color:transparent;border-radius:10px;background:rgb(255 255 255/.018)}
+html.embedded-studio .template:hover{border-color:rgb(255 255 255/.12);background:rgb(255 255 255/.035);transform:none}
+html.embedded-studio .template.selected{border-color:rgb(185 255 57/.42);background:linear-gradient(120deg,rgb(185 255 57/.11),rgb(185 255 57/.025));box-shadow:0 12px 28px rgb(0 0 0/.18)}
+html.embedded-studio .template .mini{border-radius:7px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.07)}
+html.embedded-studio .caption-format{padding:8px;border:1px solid rgb(255 255 255/.075);border-radius:11px;background:rgb(5 8 8/.25)}
+html.embedded-studio .effect-card{border-color:rgb(255 255 255/.075);background:rgb(7 10 10/.34);box-shadow:none}
+html.embedded-studio .colour-shortcut{border-color:rgb(185 255 57/.26);background:rgb(185 255 57/.055);color:#dfe8df}
+html.embedded-studio .export-bar{margin-top:14px;padding:22px 24px;border:1px solid rgb(255 255 255/.09);border-radius:16px;background:radial-gradient(circle at 92% 20%,rgb(185 255 57/.08),transparent 24rem),linear-gradient(145deg,rgb(17 22 21/.96),rgb(9 12 13/.96));box-shadow:0 24px 70px rgb(0 0 0/.3)}
+html.embedded-studio .export-bar:before{display:none}
+html.embedded-studio .export-bar h2{color:var(--studio-ivory);font-family:StudioDisplay,Georgia,serif}
+html.embedded-studio .export-bar #exportMp4{border-color:var(--acid);background:var(--acid);color:#080a0b}
+@media(max-width:1120px){html.embedded-studio .workspace{grid-template-columns:220px minmax(420px,1fr) 270px}html.embedded-studio .workspace>.panel{padding-inline:12px}}
+@media(max-width:900px){html.embedded-studio .workflow-dock{max-width:none}html.embedded-studio .workspace{grid-template-columns:1fr}html.embedded-studio .workspace>.center{grid-row:1}html.embedded-studio .workspace>.panel{position:relative;top:auto;max-height:none}html.embedded-studio .preview-well{height:clamp(390px,62dvh,560px)}}
+@media(max-width:600px){html.embedded-studio main{padding-inline:8px}html.embedded-studio .workflow-dock{height:55px;margin-bottom:9px;border-radius:13px}html.embedded-studio .workflow-dock button{grid-template-columns:24px 1fr;padding:6px 8px}html.embedded-studio .workflow-dock button>span{width:24px;height:24px}html.embedded-studio .workflow-dock button small{display:none}html.embedded-studio .media-setup>summary>small{display:none}html.embedded-studio .preview-heading>span:nth-child(2){display:none}}
+
+/* Comfortable reading is the default; compact remains available from the Aa toggle. */
+html.embedded-studio.comfortable-ui body{font-size:16px}
+html.embedded-studio.comfortable-ui .workflow-dock{height:68px;max-width:960px}
+html.embedded-studio.comfortable-ui .workflow-dock button strong{font-size:13px}
+html.embedded-studio.comfortable-ui .workflow-dock button small{font-size:10px}
+html.embedded-studio.comfortable-ui .workspace{grid-template-columns:minmax(260px,292px) minmax(480px,1fr) minmax(320px,360px)}
+html.embedded-studio.comfortable-ui .workspace>.panel{padding:20px 17px}
+html.embedded-studio.comfortable-ui .section-title h2{font-size:15px}
+html.embedded-studio.comfortable-ui label{font-size:12px;line-height:1.4}
+html.embedded-studio.comfortable-ui button,html.embedded-studio.comfortable-ui select,html.embedded-studio.comfortable-ui input,html.embedded-studio.comfortable-ui textarea{font-size:13px}
+html.embedded-studio.comfortable-ui select{min-height:44px}
+html.embedded-studio.comfortable-ui .small,html.embedded-studio.comfortable-ui .muted{font-size:12px;line-height:1.6}
+html.embedded-studio.comfortable-ui .media-setup>summary{min-height:64px;font-size:14px}
+html.embedded-studio.comfortable-ui .media-setup>summary>small,html.embedded-studio.comfortable-ui .media-setup>summary:after{font-size:11px}
+html.embedded-studio.comfortable-ui .template{min-height:58px;padding:10px}
+html.embedded-studio.comfortable-ui .template strong{font-size:13px}
+html.embedded-studio.comfortable-ui .template small{font-size:11px;line-height:1.35}
+html.embedded-studio.comfortable-ui .template .mini{width:64px;height:40px}
+html.embedded-studio.comfortable-ui .preview-heading{font-size:11px}
+html.embedded-studio.comfortable-ui .preview-heading .ai-buddy-launcher{font-size:11px}
+html.embedded-studio.comfortable-ui .caption-row textarea{font-size:14px;line-height:1.45}
+html.embedded-studio.comfortable-ui .caption-row input{font-size:12px}
+html.embedded-studio.comfortable-ui .caption-top h2{font-size:18px}
+html.embedded-studio.comfortable-ui .caption-top span{font-size:10px}
+html.embedded-studio.comfortable-ui output{font-size:11px}
+@media(max-width:1250px){html.embedded-studio.comfortable-ui .workspace{grid-template-columns:245px minmax(420px,1fr) 300px}}
+@media(max-width:900px){html.embedded-studio .workflow-dock{grid-template-columns:repeat(3,1fr) 128px}html.embedded-studio.comfortable-ui .workspace{grid-template-columns:1fr}}
+@media(max-width:600px){html.embedded-studio .workflow-dock{grid-template-columns:repeat(3,1fr) 48px}html.embedded-studio .workflow-dock .ui-comfort{display:grid;grid-template-columns:1fr;padding:5px}html.embedded-studio .workflow-dock .ui-comfort>span{grid-row:auto;margin:auto}html.embedded-studio .workflow-dock .ui-comfort strong,html.embedded-studio .workflow-dock .ui-comfort small{display:none}html.embedded-studio.comfortable-ui .workspace>.panel{padding:16px 13px}}
+
 /* Portal depth system — visual enhancement only; editor behaviour remains unchanged. */
 :root{--portal-pointer-x:50vw;--portal-pointer-y:24vh;--portal-violet:#7d5cff;--portal-cyan:#52d9ff;--portal-ink:#080a0d;--portal-panel:rgb(15 19 23/.82)}
 body{isolation:isolate;background:

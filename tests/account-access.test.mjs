@@ -12,6 +12,7 @@ const studioPage = await readFile(new URL('../app/studio/page.tsx', import.meta.
 const studioCss = await readFile(new URL('../app/studio/studio.css', import.meta.url), 'utf8');
 const editorCss = await readFile(new URL('../public/editor/style.css', import.meta.url), 'utf8');
 const portalDepth = await readFile(new URL('../public/editor/portal-depth.js', import.meta.url), 'utf8');
+const editorHtml = await readFile(new URL('../public/editor/index.html', import.meta.url), 'utf8');
 
 test('signup offers Google and email while clearly starting on Free', () => {
   assert.match(account, /Continue with Google/);
@@ -43,4 +44,22 @@ test('authenticated studio uses one composed header without duplicating the edit
   assert.match(portalDepth, /embedded-studio/);
   assert.match(editorCss, /html\.embedded-studio \.studio-header\{display:none\}/);
   assert.match(editorCss, /overflow-x:hidden/);
+});
+
+test('embedded Studio Noir exposes a focused three-step workflow without removing editor tools', () => {
+  assert.match(editorHtml, /class="workflow-dock"/);
+  assert.match(editorHtml, /data-stage-target="inputStage"/);
+  assert.match(editorHtml, /data-stage-target="designStage"/);
+  assert.match(editorHtml, /data-stage-target="exportStage"/);
+  assert.match(editorCss, /Studio Noir/);
+  assert.match(editorCss, /html\.embedded-studio \.intro,html\.embedded-studio \.ai-buddy-home\{display:none\}/);
+  assert.match(portalDepth, /previewHeading\.append\(launcher\)/);
+});
+
+test('Studio Noir defaults to readable comfort text with a persistent compact toggle', () => {
+  assert.match(editorHtml, /id="uiComfort"/);
+  assert.match(portalDepth, /xenvora-ui-density/);
+  assert.match(portalDepth, /comfortable-ui/);
+  assert.match(editorCss, /comfortable-ui body\{font-size:16px\}/);
+  assert.match(editorCss, /comfortable-ui \.template strong\{font-size:13px\}/);
 });

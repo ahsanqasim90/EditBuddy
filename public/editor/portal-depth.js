@@ -1,6 +1,46 @@
 const ready=()=>{
  const body=document.body,root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
- if(new URLSearchParams(location.search).get('embedded')==='1')root.classList.add('embedded-studio');
+ const embedded=new URLSearchParams(location.search).get('embedded')==='1';
+ if(embedded){
+  root.classList.add('embedded-studio');
+  const inputStage=document.querySelector('#inputStage');
+  if(inputStage)inputStage.open=false;
+  const comfortButton=document.querySelector('#uiComfort');
+  let comfortable=true;
+  try{comfortable=localStorage.getItem('xenvora-ui-density')!=='compact';}catch{}
+  const setComfort=enabled=>{
+   comfortable=enabled;
+   root.classList.toggle('comfortable-ui',enabled);
+   if(!comfortButton)return;
+   comfortButton.setAttribute('aria-pressed',String(enabled));
+   comfortButton.querySelector('strong').textContent=enabled?'Comfortable':'Compact';
+   comfortButton.querySelector('small').textContent=enabled?'Larger text on':'Larger text off';
+  };
+  setComfort(comfortable);
+  comfortButton?.addEventListener('click',()=>{
+   setComfort(!comfortable);
+   try{localStorage.setItem('xenvora-ui-density',comfortable?'comfortable':'compact');}catch{}
+  });
+  const launcher=document.querySelector('#aiBuddyLauncher'),previewHeading=document.querySelector('.preview-heading');
+  if(launcher&&previewHeading)previewHeading.append(launcher);
+  const stageButtons=[...document.querySelectorAll('.workflow-dock [data-stage-target]')];
+  const setStage=button=>stageButtons.forEach(item=>item.classList.toggle('is-current',item===button));
+  stageButtons.forEach(button=>button.addEventListener('click',()=>{
+   const target=document.getElementById(button.dataset.stageTarget);
+   if(target?.matches('details'))target.open=true;
+   target?.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+   setStage(button);
+  }));
+  const stages=stageButtons.map(button=>({button,target:document.getElementById(button.dataset.stageTarget)})).filter(item=>item.target);
+  if('IntersectionObserver'in window){
+   const observer=new IntersectionObserver(entries=>{
+    const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+    const match=visible&&stages.find(item=>item.target===visible.target);
+    if(match)setStage(match.button);
+   },{rootMargin:'-18% 0px -58% 0px',threshold:[.08,.2,.45]});
+   stages.forEach(item=>observer.observe(item.target));
+  }
+ }
  body.classList.add('portal-3d-ready');
  if(reduced||coarse){body.classList.add('portal-3d-static');return;}
  let pointerFrame=0;
