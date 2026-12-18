@@ -8,6 +8,7 @@ import {
   Sparkles,
   WandSparkles,
 } from "lucide-react";
+import type { Metadata } from "next";
 
 import { CreatorRigExperience } from "@/components/marketing/car-experience";
 import { PricingSection } from "@/components/marketing/pricing-section";
@@ -15,6 +16,105 @@ import { getChatGPTUser } from "@/app/chatgpt-auth";
 import "./marketing.css";
 
 export const dynamic = "force-dynamic";
+
+const siteUrl = "https://xenvoradigital.com";
+const pageTitle = "AI Video Caption Generator & Editor | Xenvora Digital";
+const pageDescription = "Create synced, animated video captions with AI transcription, word-level timing, multilingual support, custom typography and MP4 or SRT export.";
+
+export const metadata: Metadata = {
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  alternates: { canonical: "/" },
+  keywords: [
+    "AI video caption generator",
+    "automatic subtitle generator",
+    "animated captions",
+    "video caption editor",
+    "Roman Urdu captions",
+    "SRT generator",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "Xenvora Digital by Edit Buddy",
+    title: pageTitle,
+    description: pageDescription,
+    images: [{
+      url: "/brand/creator-rig.png",
+      width: 1752,
+      height: 897,
+      alt: "Xenvora Digital AI video caption studio",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: ["/brand/creator-rig.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+};
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "Xenvora Digital",
+      alternateName: "Edit Buddy",
+      url: siteUrl,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Xenvora Digital by Edit Buddy",
+      description: pageDescription,
+      publisher: { "@id": `${siteUrl}/#organization` },
+      inLanguage: "en",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${siteUrl}/#software`,
+      name: "Xenvora Digital Caption Studio",
+      alternateName: "Edit Buddy Caption Studio",
+      url: siteUrl,
+      description: pageDescription,
+      applicationCategory: "MultimediaApplication",
+      applicationSubCategory: "Video captioning and subtitle editor",
+      operatingSystem: "Web browser",
+      browserRequirements: "Requires JavaScript and a modern web browser",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "PKR",
+        category: "Free plan",
+      },
+      featureList: [
+        "AI speech transcription",
+        "Word-level caption timing",
+        "Animated caption templates",
+        "Roman Urdu and multilingual captions",
+        "Custom font pairing and text effects",
+        "SRT and captioned MP4 export",
+      ],
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+  ],
+};
 
 const featureCards = [
   {
@@ -59,6 +159,10 @@ export default async function Home() {
   const editorUrl = user ? "/studio" : "/account";
   return (
     <main className="marketing-shell">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <header className="site-nav">
         <a className="brand" href="#top" aria-label="Xenvora Digital home">
           <span className="brand-mark" aria-hidden="true"><span /><span /></span>

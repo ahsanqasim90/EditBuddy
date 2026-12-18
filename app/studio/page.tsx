@@ -1,11 +1,18 @@
 import { ArrowLeft, Coins, LogOut } from "lucide-react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { chatGPTSignOutPath, requireChatGPTUser } from "@/app/chatgpt-auth";
 import { getOrCreateSubscription } from "@/lib/billing";
 import { PLAN_BY_ID, isPlanId } from "@/lib/plans";
 import "./studio.css";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Creative Caption Studio",
+  description: "Private Xenvora Digital workspace for transcribing, styling and exporting video captions.",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 function initials(value: string) {
   return value.split(/\s|@/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "XD";

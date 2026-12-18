@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowUpRight, Check, Coins, LockKeyhole, LogOut, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { chatGPTSignInPath, chatGPTSignOutPath, getChatGPTUser } from "@/app/chatgpt-auth";
 import { getOrCreateSubscription } from "@/lib/billing";
 import { PLAN_BY_ID, isPlanId } from "@/lib/plans";
@@ -7,6 +8,12 @@ import "./account.css";
 import "./auth-error.css";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Account & Plans",
+  description: "Manage your Xenvora Digital account, caption credits and subscription plan.",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 function initials(value: string) {
   return value.split(/\s|@/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("") || "XD";
