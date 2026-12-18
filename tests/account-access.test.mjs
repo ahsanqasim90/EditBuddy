@@ -8,6 +8,10 @@ const editor = await readFile(new URL('../public/editor/index.html', import.meta
 const planAccess = await readFile(new URL('../public/editor/plan-access.js', import.meta.url), 'utf8');
 const app = await readFile(new URL('../public/editor/app.js', import.meta.url), 'utf8');
 const billingService = await readFile(new URL('../lib/billing.ts', import.meta.url), 'utf8');
+const studioPage = await readFile(new URL('../app/studio/page.tsx', import.meta.url), 'utf8');
+const studioCss = await readFile(new URL('../app/studio/studio.css', import.meta.url), 'utf8');
+const editorCss = await readFile(new URL('../public/editor/style.css', import.meta.url), 'utf8');
+const portalDepth = await readFile(new URL('../public/editor/portal-depth.js', import.meta.url), 'utf8');
 
 test('signup offers Google and email while clearly starting on Free', () => {
   assert.match(account, /Continue with Google/);
@@ -30,4 +34,13 @@ test('billing keeps a signed cookie fallback when Cloudflare D1 is unavailable o
   assert.match(billingService, /createHmac\("sha256", secret\)/);
   assert.match(billingService, /httpOnly: true/);
   assert.match(billingService, /creditsRemaining: record\.creditsRemaining - amount/);
+});
+
+test('authenticated studio uses one composed header without duplicating the editor navigation', () => {
+  assert.match(studioPage, /studio-context/);
+  assert.match(studioPage, /studio-account/);
+  assert.match(studioCss, /studio-context/);
+  assert.match(portalDepth, /embedded-studio/);
+  assert.match(editorCss, /html\.embedded-studio \.studio-header\{display:none\}/);
+  assert.match(editorCss, /overflow-x:hidden/);
 });

@@ -1,5 +1,6 @@
 const ready=()=>{
  const body=document.body,root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
+ if(new URLSearchParams(location.search).get('embedded')==='1')root.classList.add('embedded-studio');
  body.classList.add('portal-3d-ready');
  if(reduced||coarse){body.classList.add('portal-3d-static');return;}
  let pointerFrame=0;

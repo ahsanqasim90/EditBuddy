@@ -19,8 +19,11 @@ export default async function StudioPage() {
     <main className="studio-shell">
       <header className="studio-bar">
         <Link href="/" className="studio-back"><ArrowLeft size={16} /> Xenvora Digital</Link>
-        <Link className="studio-state" href="/account" title="Open plans and credits"><i /><strong>{plan.name}</strong><Coins size={13} /> {subscription.creditsRemaining} credits</Link>
-        <div className="studio-user"><span>{initials(user.displayName)}</span><small>{user.displayName}</small><a href={chatGPTSignOutPath("/")} target="_top" aria-label="Sign out"><LogOut size={15} /></a></div>
+        <div className="studio-context"><span>Creative studio</span><strong>Untitled caption project</strong></div>
+        <div className="studio-account">
+          <Link className="studio-state" href="/account" title="Open plans and credits"><i /><strong>{plan.name}</strong><Coins size={13} /> {subscription.creditsRemaining} credits</Link>
+          <div className="studio-user"><span>{initials(user.displayName)}</span><small>{user.displayName}</small><a href={chatGPTSignOutPath("/")} target="_top" aria-label="Sign out"><LogOut size={15} /></a></div>
+        </div>
       </header>
       <iframe className="studio-frame" src="/editor/?embedded=1" title="Xenvora caption studio" allow="clipboard-write" />
     </main>
