@@ -3,6 +3,7 @@ import {stylePresets} from './caption-design.js';
 export const buddyPairings=Object.freeze({
  'pair:tactic-cormorant':'Tactic Sans + Cormorant',
  'pair:bebas-montserrat':'Bebas Neue + Montserrat Thin',
+ 'pair:bebas-montserrat-semibold':'Bebas Neue + Montserrat SemiBold',
  'pair:anton-montserrat':'Anton + Montserrat SemiBold',
  'pair:greatvibes-playfair':'Great Vibes + Playfair Display',
  'pair:akira-poppins':'Akira Expanded + Poppins',

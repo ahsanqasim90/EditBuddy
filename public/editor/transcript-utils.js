@@ -25,7 +25,7 @@ export function splitCaption(caption, value, caret){
 }
 
 export function captionChunkLimit(kind){
- return {orbit:4,'editorial-rail':4,'phrase-focus':4,'minimal-four':4,'pop-trio':3,'blur-reveal':3,'urdu-focus':3,'cloud-kiss':3,'gaming-kinetic':4,'signature-stack':5,'tall-kinetic':4,'meme-impact':4,'script-contrast':7,'akira-stack':2,'blue-negative':4}[kind];
+ return {orbit:4,'editorial-rail':4,'phrase-focus':4,'minimal-four':4,'pop-trio':3,'blur-reveal':3,'urdu-focus':3,'cloud-kiss':3,'gaming-kinetic':4,'signature-stack':5,'tall-kinetic':4,'meme-impact':4,'script-contrast':7,'akira-stack':2,'blue-negative':4,'gradient-bay':5}[kind];
 }
 
 export function shortCaptionChunks(caption,maxWords=4){
