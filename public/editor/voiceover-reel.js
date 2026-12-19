@@ -78,7 +78,7 @@ export function paintReel(ctx,width,height,time,shots){
  const {caption,style}=shot;
  paintReelSticker(ctx,width,height,time,shot.sticker);
  renderCaption(ctx,caption,time,{width,height,kind:scene.image&&style.kind==='property-negative'?'property':style.kind,face:style.face,size:style.font,
-  x:50,y:50,text,accent,reveal:'phrase',supportFontSize:44,invert:!scene.image});
+  x:50,y:50,text,accent,reveal:'phrase',supportFontSize:60,invert:!scene.image});
 }
 
 export async function recordReel(file,duration,ratio,shots){

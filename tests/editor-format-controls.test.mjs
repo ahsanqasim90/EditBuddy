@@ -45,6 +45,12 @@ test('curated font pairings load and pass separate hero and support faces',()=>{
  assert.match(source,/Promise\.all\(\[document\.fonts\.load/);
 });
 
+test('hero-support templates expose a readable supporting-text control by default',()=>{
+ assert.match(html,/id="supportFontOut">60<\/output><input id="supportFontSize" type="range" min="36" max="96" value="60"/);
+ assert.match(source,/\$\('supportFontSize'\)\.value=60/);
+ for(const kind of ['property','editorial','shine','urdu-focus','outline-text','blur-reveal','script-contrast','gaming-kinetic','blue-negative','gradient-bay'])assert.match(source,new RegExp(`'${kind}'`));
+});
+
 test('quieter placement runs immediately and applies per-phrase X and Y regions',()=>{
  assert.match(html,/class="check-label quiet-position-control"><input id="adaptPosition"/);
  assert.match(source,/\$\('adaptPosition'\)\.onchange=.*\$\('autoDesign'\)\.click\(\)/);
